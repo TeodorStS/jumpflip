@@ -2,15 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- Pinch-zoom stays allowed for people who need it. Accidental zoom while playing
+       is prevented in CSS instead: touch-action on the page and the canvas. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#05009d">
+  <meta name="color-scheme" content="dark">
   <title>CS++ Flappy</title>
+  <meta name="description" content="Flappy-style game for the CS++ Society at TU Dublin. Play and climb the leaderboard.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Wrapper keeps the canvas centred and bounded on desktop, full-bleed on phones -->
   <div id="game-wrap">
-    <canvas id="game"></canvas>
+    <canvas id="game" role="img" aria-label="CS++ Flappy game. Tap, click or press Space to flap."></canvas>
 
     <!-- ---------------------------------------------------------
          Start screen — shown once per session before play.
@@ -42,7 +46,8 @@
         <label class="field">
           <span class="field-label">name</span>
           <input id="input-name" name="name" type="text" autocomplete="name"
-                 maxlength="60" placeholder="Your name" required>
+                 maxlength="60" placeholder="Your name" required
+                 enterkeyhint="next" aria-describedby="register-error">
         </label>
 
         <label class="field">
@@ -52,10 +57,11 @@
                upper case on phones, matching how it is stored. -->
           <input id="input-student" name="student_number" type="text"
                  autocomplete="off" autocapitalize="characters" spellcheck="false"
-                 maxlength="9" placeholder="C00035654" required>
+                 maxlength="9" placeholder="C00035654" required
+                 enterkeyhint="go" aria-describedby="register-error">
         </label>
 
-        <p id="register-error" class="form-error" role="alert" aria-live="polite"></p>
+        <p id="register-error" class="form-error" role="alert"></p>
 
         <button type="submit" class="btn">Run</button>
 
@@ -69,25 +75,25 @@
     <!-- ---------------------------------------------------------
          Game over — final score, personal best, leaderboard, CTAs
          --------------------------------------------------------- -->
-    <div id="gameover-screen" class="overlay hidden">
+    <div id="gameover-screen" class="overlay hidden" aria-labelledby="gameover-title" role="region">
       <div class="panel gameover-panel">
-        <h2>process exited<span class="exit-code"> (1)</span></h2>
+        <h2 id="gameover-title">process exited<span class="exit-code"> (1)</span></h2>
 
         <p class="score-label">score</p>
-        <p id="final-score" class="final-score">0</p>
+        <p id="final-score" class="final-score" role="status">0</p>
 
         <!-- Personal best, filled from the POST /api/score response -->
         <p id="best-line" class="best-line"></p>
 
         <div class="leaderboard">
           <h3>top_10<span class="bracket">[]</span></h3>
-          <ol id="leaderboard-list" class="leaderboard-list">
+          <ol id="leaderboard-list" class="leaderboard-list" aria-live="polite">
             <li class="leaderboard-status">Loading…</li>
           </ol>
         </div>
 
         <div class="actions">
-          <button id="replay-btn" class="btn">Run Again</button>
+          <button id="replay-btn" type="button" class="btn">Run Again</button>
           <!-- Still offered here for anyone who skipped it on the start
                screen, but secondary: the primary ask happens up front. -->
           <a class="btn btn-secondary"

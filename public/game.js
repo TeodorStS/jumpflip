@@ -195,8 +195,11 @@
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
   }
 
+  // Re-measure whenever the canvas box itself changes size (address bar, rotation,
+  // layout), which also replaces the deprecated orientationchange event. The window
+  // resize listener stays for devicePixelRatio changes such as browser zoom.
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
   window.addEventListener('resize', resize);
-  window.addEventListener('orientationchange', resize);
 
   /* ---------------------------------------------------------------
      3. Game state
@@ -1107,6 +1110,9 @@
     registerError.textContent = message;
     inputName.classList.toggle('invalid', field === 'name');
     inputStudent.classList.toggle('invalid', field === 'student');
+    // aria-invalid tells screen readers which field the message is about
+    inputName.setAttribute('aria-invalid', String(field === 'name'));
+    inputStudent.setAttribute('aria-invalid', String(field === 'student'));
     if (field === 'name') inputName.focus();
     if (field === 'student') inputStudent.focus();
   }
@@ -1328,6 +1334,9 @@
     state = STATE.OVER;
     finalScoreEl.textContent = String(game.score);
     gameoverScreen.classList.remove('hidden');
+    // Put keyboard / screen reader focus on the next action. preventScroll keeps the
+    // overlay still; Space keeps working as restart because the window handler runs first.
+    replayBtn.focus({ preventScroll: true });
 
     // Fire-and-forget: the overlay is already visible, and the best score
     // and leaderboard fill in as the requests resolve.
